@@ -85,7 +85,7 @@
     }
     .card::before {
       content: ''; position: absolute; inset: 0; border-radius: 20px;
-      padding: 2px; background: linear-gradient(To bottom, var(--accent-blue), transparent);
+      padding: 2px; background: linear-gradient(to bottom, var(--accent-blue), transparent);
       -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
       -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: 0.4s;
     }
@@ -156,6 +156,7 @@
   <!-- Header -->
   <header>
     <a href="#" class="brand" onclick="showBranch('ALL')">
+      <!-- آپ اپنی تصویر کا لنک یہاں لگا سکتے ہیں -->
       <img id="nav-logo" src="https://via.placeholder.com/150" alt="Logo" />
       <span id="nav-title">AIR FORCE WORLD</span>
     </a>
@@ -176,7 +177,8 @@
 
     <div class="founder-wrapper">
       <div class="founder-card">
-        <img id="founder-img" src="https://via.placeholder.com/300" alt="Founder" />
+        <!-- نئی تصویر کے لیے یہ ٹیگ اپ ڈیٹ کر دیا گیا ہے -->
+        <img id="founder-img" src="IMAGE_URL_OR_PATH_HERE" alt="Founder Jawad Ahmad" />
         <h3 id="founder-name">Jawad Ahmad</h3>
         <p id="founder-subtitle">Founder and Owner</p>
       </div>
@@ -202,7 +204,6 @@
     </div>
 
     <!-- Branch Specific Dedicated Sections -->
-    <!-- AIR FORCE SECTION -->
     <div id="section-Air Force" class="branch-section">
       <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2rem;">
         <span style="font-size: 3rem;">✈</span>
@@ -214,7 +215,6 @@
       <div id="container-Air Force">Loading Air Force updates...</div>
     </div>
 
-    <!-- NAVY SECTION -->
     <div id="section-Navy" class="branch-section">
       <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2rem;">
         <span style="font-size: 3rem;">⚓</span>
@@ -226,16 +226,12 @@
       <div id="container-Navy">Loading Navy updates...</div>
     </div>
 
-    <!-- ARMY SECTION -->
     <div id="section-Army" class="branch-section">
       <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2rem;">
         <span style="font-size: 3rem;">★</span>
         <div>
           <h2 style="color: #556b2f; font-size: 2.2rem; text-transform: uppercase;">Army News & Media</h2>
           <p style="color: var(--text-muted);">Dedicated feed for ground forces and land combat equipment.</p>
-        </div>
-      </div>
-      <div id="container-Army">Loading Army updates...</p>
         </div>
       </div>
       <div id="container-Army">Loading Army updates...</div>
@@ -369,7 +365,7 @@
           </form>
         </div>
 
-        <!-- Section 3: Manage Existing Posts (Edit/Delete) -->
+        <!-- Section 3: Manage Existing Posts (Delete) -->
         <div style="background: #0d162d; padding: 2rem; border-radius: 15px;">
           <h3 style="color: #fff; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; font-size: 1.4rem;">✏️ Manage / Delete Published Content</h3>
           <div id="manage-posts-container">Loading content for management...</div>
@@ -381,11 +377,16 @@
 
   <script>
     // -------------------------------------------------------------
-    // 1. Initialize Supabase (INSERT YOUR ACTUAL PROJECT KEYS HERE)
+    // 1. Initialize Supabase (اپنی کیز یہاں درج کریں)
     // -------------------------------------------------------------
     const SUPABASE_URL = 'hgcygqknryajwsshmfwq';
     const SUPABASE_ANON_KEY = 'sb_publishable_rwK6BiXaMYQwyrVpWLxBTA_ffMRvAQK';
     
+    // Check if keys are placeholders to prevent silent failures
+    if (SUPABASE_URL.includes('YOUR_SUPABASE') || SUPABASE_ANON_KEY.includes('YOUR_SUPABASE')) {
+      console.warn("Please replace the Supabase placeholder keys with your actual project credentials.");
+    }
+
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let currentSettings = {};
@@ -394,8 +395,12 @@
 
     // 2. Load Initial Data
     async function init() {
-      const { data: { session } } = await supabase.auth.getSession();
-      currentUser = session?.user || null;
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        currentUser = session?.user || null;
+      } catch (e) {
+        console.error("Auth session error:", e);
+      }
       updateAuthUI();
 
       await loadSiteSettings();
@@ -428,6 +433,8 @@
       if (data) {
         allPosts = data;
         renderAllFeeds();
+      } else if (error) {
+        console.error("Error loading posts:", error.message);
       }
     }
 
@@ -442,17 +449,20 @@
         document.getElementById('section-ALL').style.display = 'block';
         document.getElementById('feed-heading').textContent = 'Latest Global Military Updates';
       } else {
-        document.getElementById(`section-${branch}`).classList.add('active');
+        const targetSection = document.getElementById(`section-${branch}`);
+        if(targetSection) targetSection.classList.add('active');
       }
       
       const el = branch === 'ALL' ? document.getElementById('section-ALL') : document.getElementById(`section-${branch}`);
-      el.scrollIntoView({ behavior: 'smooth' });
+      if(el) el.scrollIntoView({ behavior: 'smooth' });
     }
 
     function renderAllFeeds() {
       const branches = ['ALL', 'Air Force', 'Navy', 'Army'];
       branches.forEach(branch => {
         const container = document.getElementById(`container-${branch}`);
+        if(!container) return;
+
         const filtered = branch === 'ALL' ? allPosts : allPosts.filter(p => p.category === branch);
 
         if (filtered.length === 0) {
@@ -463,7 +473,7 @@
         container.innerHTML = filtered.map(post => {
           let mediaHTML = '';
           if (post.media_url && post.media_type === 'image') {
-            mediaHTML = `<img src="${post.media_url}" class="post-media" alt="Post Media" />`;
+            mediaHTML = `<img src="${post.media_url}" class="post-media" alt="Post Media" onerror="this.style.display='none'" />`;
           } else if (post.media_url && post.media_type === 'video') {
             mediaHTML = `<video src="${post.media_url}" class="post-media" controls></video>`;
           }
@@ -515,13 +525,13 @@
       const modalTitle = document.getElementById('modal-title');
 
       if (currentUser) {
-        loginView.style.display = 'none';
-        dashView.style.display = 'block';
-        modalTitle.textContent = 'Owner Control Panel';
+        if(loginView) loginView.style.display = 'none';
+        if(dashView) dashView.style.display = 'block';
+        if(modalTitle) modalTitle.textContent = 'Owner Control Panel';
       } else {
-        loginView.style.display = 'block';
-        dashView.style.display = 'none';
-        modalTitle.textContent = 'Owner Authentication';
+        if(loginView) loginView.style.display = 'block';
+        if(dashView) dashView.style.display = 'none';
+        if(modalTitle) modalTitle.textContent = 'Owner Authentication';
       }
     }
 
@@ -567,7 +577,7 @@
       }
     }
 
-    // 6. Create, Edit & Delete Posts
+    // 6. Create & Delete Posts
     async function createPost(e) {
       e.preventDefault();
       try {
@@ -603,15 +613,17 @@
 
     function renderManagementList() {
       const container = document.getElementById('manage-posts-container');
+      if(!container) return;
+
       if (allPosts.length === 0) {
-        container.innerHTML = `<p style="color: var(--text-muted); text-align: center;">No content available to manage.</p>`;
+        container.innerHTML = `<p style="color: var(--text-muted); text-align: center;">No content available to manage.</p>';
         return;
       }
 
       container.innerHTML = allPosts.map(post => `
         <div style="background: rgba(10, 15, 29, 0.8); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
           <div>
-            <span style="font-size: 0.8rem; background: var(--accent-blue); padding: 2px 8px; border-radius: 4px;">${post.category}</span>
+            <span style="font-size: 0.8rem; background: var(--accent-blue); padding: 2px 8px; border-radius: 4px; color:white;">${post.category}</span>
             <h4 style="color: #fff; margin: 5px 0;">${post.title}</h4>
             <span style="font-size: 0.85rem; color: var(--text-muted);">${new Date(post.created_at).toLocaleDateString()}</span>
           </div>
@@ -643,10 +655,19 @@
       window.location.href = `mailto:${ownerEmail}?subject=Communication from ${encodeURIComponent(name)} (${encodeURIComponent(email)})&body=${encodeURIComponent(msg)}`;
     }
 
-    function openOwnerModal() { document.getElementById('owner-modal').classList.add('active'); }
-    function closeOwnerModal() { document.getElementById('owner-modal').classList.remove('active'); }
+    // Modal Control Functions Explicitly Defined
+    function openOwnerModal() { 
+      const modal = document.getElementById('owner-modal');
+      if(modal) modal.classList.add('active'); 
+    }
+    
+    function closeOwnerModal() { 
+      const modal = document.getElementById('owner-modal');
+      if(modal) modal.classList.remove('active'); 
+    }
 
-    init();
+    // Initialize on load
+    window.onload = init;
   </script>
 </body>
 </html>
