@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AirPost World</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #05080f;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #080e1b;
+      padding: 22px 7%;
+      border-bottom: 1px solid #173d70;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .logo {
+      color: #45a5ff;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 18px;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      color: #45a5ff;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 90px 20px;
+      background: linear-gradient(135deg, #071329, #05080f);
+    }
+
+    .hero h1 {
+      font-size: 42px;
+      color: #45a5ff;
+      margin-bottom: 15px;
+    }
+
+    .hero p {
+      color: #c5d4e8;
+      font-size: 17px;
+    }
+
+    .sections {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      padding: 35px 15px;
+    }
+
+    .section-card {
+      width: 230px;
+      padding: 30px 15px;
+      text-align: center;
+      background: #0d192c;
+      border: 1px solid #17477d;
+      border-radius: 12px;
+      transition: 0.3s;
+    }
+
+    .section-card:hover {
+      transform: translateY(-6px);
+      border-color: #45a5ff;
+    }
+
+    .section-card h2 {
+      color: #45a5ff;
+      margin-bottom: 10px;
+    }
+
+    .posts {
+      padding: 35px 7%;
+    }
+
+    .posts h2 {
+      color: #45a5ff;
+      margin-bottom: 22px;
+    }
+
+    .post {
+      background: #0d192c;
+      border: 1px solid #173d70;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+
+    .post h3 {
+      color: #64b5ff;
+      margin-bottom: 10px;
+    }
+
+    .post p {
+      color: #d2dbea;
+      line-height: 1.6;
+    }
+
+    #status {
+      color: #b8c9df;
+      margin-bottom: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #8da6c4;
+      border-top: 1px solid #173d70;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 600px) {
+      .hero h1 {
+        font-size: 30px;
+      }
+
+      nav a {
+        margin-left: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">✈ AirPost World</div>
+
+    <nav>
+      <a href="#home">Home</a>
+      <a href="#airforce">Air Force</a>
+      <a href="#navy">Navy</a>
+      <a href="#army">Army</a>
+      <a href="#posts">News</a>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <h1>Welcome to AirPost World</h1>
+    <p>World Military News, Aircraft, Navy and Army Updates</p>
+  </section>
+
+  <section class="sections">
+
+    <div class="section-card" id="airforce">
+      <h2>✈ Air Force</h2>
+      <p>Aircraft and Air Force Updates</p>
+    </div>
+
+    <div class="section-card" id="navy">
+      <h2>⚓ Navy</h2>
+      <p>Naval News and Updates</p>
+    </div>
+
+    <div class="section-card" id="army">
+      <h2>★ Army</h2>
+      <p>Army News and Updates</p>
+    </div>
+
+  </section>
+
+  <section class="posts" id="posts">
+    <h2>Latest Posts</h2>
+    <p id="status">Loading posts...</p>
+    <div id="post-list"></div>
+  </section>
+
+  <footer>
+    © 2026 AirPost World. All Rights Reserved.
+  </footer>
+
+  <script>
+    // Add your Supabase Project URL and anon public key here.
+    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+
+    const db = supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    async function loadPosts() {
+      const status = document.getElementById("status");
+      const postList = document.getElementById("post-list");
+
+      const { data, error } = await db
+        .from("posts")
+        .select("title, content, created_at")
+        .order("created_at", { ascending: false });
+
+      if (error) {
+        status.textContent =
+          "Posts could not load. Please check the Supabase connection and permissions.";
+        console.error(error);
+        return;
+      }
+
+      status.textContent = "";
+
+      if (!data || data.length === 0) {
+        status.textContent = "No posts available yet.";
+        return;
+      }
+
+      data.forEach(post => {
+        const article = document.createElement("article");
+        article.className = "post";
+
+        const heading = document.createElement("h3");
+        heading.textContent = post.title || "Untitled";
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = post.content || "";
+
+        article.appendChild(heading);
+        article.appendChild(paragraph);
+        postList.appendChild(article);
+      });
+    }
+
+    if (
+      SUPABASE_URL.startsWith("https://") &&
+      SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
+    ) {
+      loadPosts();
+    } else {
+      document.getElementById("status").textContent =
+        "Please connect your Supabase project first.";
+    }
+  </script>
+
+</body>
+</html>
