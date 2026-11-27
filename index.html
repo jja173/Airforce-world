@@ -1,257 +1,276 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Airforce World</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background: #05080f;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
-
-    header {
-      background: #080e1b;
-      padding: 22px 7%;
-      border-bottom: 1px solid #173d70;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 15px;
-    }
-
-    .logo {
-      color: #45a5ff;
-      font-size: 25px;
-      font-weight: bold;
-    }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-      margin-left: 18px;
-      font-size: 14px;
-    }
-
-    nav a:hover {
-      color: #45a5ff;
-    }
-
-    .hero {
-      text-align: center;
-      padding: 90px 20px;
-      background: linear-gradient(135deg, #071329, #05080f);
-    }
-
-    .hero h1 {
-      font-size: 42px;
-      color: #45a5ff;
-      margin-bottom: 15px;
-    }
-
-    .hero p {
-      color: #c5d4e8;
-      font-size: 17px;
-    }
-
-    .sections {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 18px;
-      padding: 35px 15px;
-    }
-
-    .section-card {
-      width: 230px;
-      padding: 30px 15px;
-      text-align: center;
-      background: #0d192c;
-      border: 1px solid #17477d;
-      border-radius: 12px;
-      transition: 0.3s;
-    }
-
-    .section-card:hover {
-      transform: translateY(-6px);
-      border-color: #45a5ff;
-    }
-
-    .section-card h2 {
-      color: #45a5ff;
-      margin-bottom: 10px;
-    }
-
-    .posts {
-      padding: 35px 7%;
-    }
-
-    .posts h2 {
-      color: #45a5ff;
-      margin-bottom: 22px;
-    }
-
-    .post {
-      background: #0d192c;
-      border: 1px solid #173d70;
-      border-radius: 10px;
-      padding: 20px;
-      margin-bottom: 15px;
-    }
-
-    .post h3 {
-      color: #64b5ff;
-      margin-bottom: 10px;
-    }
-
-    .post p {
-      color: #d2dbea;
-      line-height: 1.6;
-    }
-
-    #status {
-      color: #b8c9df;
-      margin-bottom: 15px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 25px;
-      color: #8da6c4;
-      border-top: 1px solid #173d70;
-      margin-top: 40px;
-    }
-
-    @media (max-width: 600px) {
-      .hero h1 {
-        font-size: 30px;
-      }
-
-      nav a {
-        margin-left: 8px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Force World</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#050a14;color:white}
+header{padding:18px 5%;background:#09172b;border-bottom:1px solid #1689df;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+.logo{font-size:23px;font-weight:bold;color:#55baff}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none}
+nav a:hover{color:#55baff}
+button{background:#087bc5;color:white;border:0;padding:11px 16px;border-radius:6px;cursor:pointer}
+button:hover{background:#159eea}
+.hero{text-align:center;padding:75px 15px;background:radial-gradient(ellipse at top,#174a78,#050a14 70%)}
+.hero h1{font-size:clamp(30px,6vw,52px);color:#62bdff;margin-bottom:15px}
+.hero p{color:#d0e5f7;line-height:1.7}
+h2{color:#62bdff;text-align:center;margin:35px 0 20px}
+.categories,.news{padding:10px 5%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.category,.post{background:#0d1d33;border:1px solid #174d78;border-radius:12px;overflow:hidden}
+.category{padding:28px;text-align:center;cursor:pointer}
+.category h3{color:#62bdff;font-size:22px;margin-bottom:12px}
+.category p,.post p{color:#c4d7e9;line-height:1.6}
+.category:hover,.post:hover{border-color:#62bdff;transform:translateY(-3px)}
+.post{cursor:pointer}
+.post img{width:100%;height:165px;object-fit:cover;background:#132a45}
+.post-info{padding:16px}
+.post-info small{color:#62bdff}
+.post-info h3{margin:9px 0;color:white}
+#detail,#dashboard,#profilePanel{display:none;margin:25px 5%;padding:22px;background:#0d1d33;border:1px solid #287db7;border-radius:12px}
+#detail img{width:100%;max-height:350px;object-fit:cover;margin:15px 0}
+#detail p{line-height:1.8;color:#d4e4f5}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;background:#071326;color:white;border:1px solid #28628c;border-radius:6px}
+textarea{min-height:110px}
+label{color:#b9d8f1}
+.panel-title{margin:0 0 20px;text-align:left}
+.contact{margin:35px 5%;padding:25px;background:#0d1d33;border:1px solid #287db7;border-radius:12px}
+.contact h2{text-align:left;margin:0 0 15px}
+.contact p{line-height:1.8;color:#d4e4f5;margin-bottom:15px}
+.contact a{color:#62bdff}
+footer{text-align:center;padding:30px;color:#91abc4;margin-top:40px;border-top:1px solid #174d78}
+</style>
 </head>
-
 <body>
 
-  <header>
-    <div class="logo">✈ AirPost World</div>
+<header>
+  <div class="logo">✈ AIR FORCE WORLD</div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#airforce">Air Force</a>
+    <a href="#navy">Navy</a>
+    <a href="#army">Army</a>
+    <a href="#latest">Latest News</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <button onclick="showProfile()">👤 Profile</button>
+</header>
 
-    <nav>
-      <a href="#home">Home</a>
-      <a href="#airforce">Air Force</a>
-      <a href="#navy">Navy</a>
-      <a href="#army">Army</a>
-      <a href="#posts">News</a>
-    </nav>
-  </header>
+<section class="hero" id="home">
+  <h1>WELCOME TO AIR FORCE WORLD</h1>
+  <p>Your destination for Air Force, Navy and Army news.</p>
+  <p>Aircraft • Defence Technology • Military Updates</p>
+</section>
 
-  <section class="hero" id="home">
-    <h1>Welcome to AirPost World</h1>
-    <p>World Military News, Aircraft, Navy and Army Updates</p>
-  </section>
+<h2>EXPLORE OUR SECTIONS</h2>
+<section class="categories">
+  <div class="category" id="airforce" onclick="filterPosts('Air Force')">
+    <h3>✈ AIR FORCE</h3>
+    <p>Fighter jets, aircraft and aviation news.</p>
+  </div>
+  <div class="category" id="navy" onclick="filterPosts('Navy')">
+    <h3>⚓ NAVY</h3>
+    <p>Warships, submarines and naval technology.</p>
+  </div>
+  <div class="category" id="army" onclick="filterPosts('Army')">
+    <h3>★ ARMY</h3>
+    <p>Army equipment and defence updates.</p>
+  </div>
+</section>
 
-  <section class="sections">
+<h2 id="latest">OUR LATEST NEWS & POSTS</h2>
+<div class="news" id="newsList"></div>
 
-    <div class="section-card" id="airforce">
-      <h2>✈ Air Force</h2>
-      <p>Aircraft and Air Force Updates</p>
-    </div>
+<section id="detail">
+  <button onclick="closeDetail()">← Back to News</button>
+  <h2 id="detailTitle" style="text-align:left"></h2>
+  <small id="detailCategory"></small>
+  <img id="detailImage" alt="News image">
+  <p id="detailContent"></p>
+</section>
 
-    <div class="section-card" id="navy">
-      <h2>⚓ Navy</h2>
-      <p>Naval News and Updates</p>
-    </div>
+<section id="profilePanel">
+  <h2 class="panel-title">MY PROFILE</h2>
+  <p id="profileEmail">jawadahmad44@icloud.com</p>
+  <button onclick="closeProfile()">Close</button>
+</section>
 
-    <div class="section-card" id="army">
-      <h2>★ Army</h2>
-      <p>Army News and Updates</p>
-    </div>
+<section id="dashboard">
+  <h2 class="panel-title">OWNER DASHBOARD</h2>
+  <p style="color:#ffcf70;margin-bottom:15px">
+    Demo dashboard only. Secure owner login and Supabase connection are not active yet.
+  </p>
+  <label>Post Title</label>
+  <input id="postTitle" placeholder="Enter news title">
+  <label>Category</label>
+  <select id="postCategory">
+    <option>Air Force</option>
+    <option>Navy</option>
+    <option>Army</option>
+  </select>
+  <label>Image URL</label>
+  <input id="postImage" placeholder="Paste image URL">
+  <label>Full News Details</label>
+  <textarea id="postContent" placeholder="Write full news details"></textarea>
+  <button onclick="addPost()">Publish Demo Post</button>
+</section>
 
-  </section>
+<section class="contact" id="contact">
+  <h2>CONTACT US</h2>
+  <p>Email:
+    <a href="mailto:jawadahmad44@icloud.com">jawadahmad44@icloud.com</a>
+  </p>
 
-  <section class="posts" id="posts">
-    <h2>Latest Posts</h2>
-    <p id="status">Loading posts...</p>
-    <div id="post-list"></div>
-  </section>
+  <h2 style="margin-top:25px">SEND US A MESSAGE</h2>
+  <form onsubmit="sendMessage(event)">
+    <label>Your Name</label>
+    <input id="senderName" type="text" placeholder="Enter your name" required>
 
-  <footer>
-    © 2026 AirPost World. All Rights Reserved.
-  </footer>
+    <label>Your Email</label>
+    <input id="senderEmail" type="email" placeholder="Enter your email" required>
 
-  <script>
-    // Add your Supabase Project URL and anon public key here.
-    const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    <label>Your Message</label>
+    <textarea id="senderMessage" placeholder="Write your message here..." required></textarea>
 
-    const db = supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
-    );
+    <button type="submit">SEND MESSAGE</button>
+  </form>
+</section>
 
-    async function loadPosts() {
-      const status = document.getElementById("status");
-      const postList = document.getElementById("post-list");
+<footer>
+  <p>© 2026 Air Force World. All Rights Reserved.</p>
+  <p>Air Force | Navy | Army | Latest Defence News</p>
+  <p>Contact: jawadahmad44@icloud.com</p>
+</footer>
 
-      const { data, error } = await db
-        .from("posts")
-        .select("title, content, created_at")
-        .order("created_at", { ascending: false });
+<script>
+const OWNER_EMAIL = "jawadahmad44@icloud.com";
 
-      if (error) {
-        status.textContent =
-          "Posts could not load. Please check the Supabase connection and permissions.";
-        console.error(error);
-        return;
-      }
+const samplePosts = [
+ {
+  title:"Fighter Aircraft Updates",
+  category:"Air Force",
+  content:"Welcome to Air Force World. This section will feature fighter aircraft, aviation technology and the latest air force updates.",
+  image:""
+ },
+ {
+  title:"Naval Technology Updates",
+  category:"Navy",
+  content:"This section will feature naval technology, warships, submarines and naval news.",
+  image:""
+ },
+ {
+  title:"Army Defence Updates",
+  category:"Army",
+  content:"This section will feature army equipment, defence technology and army news.",
+  image:""
+ }
+];
 
-      status.textContent = "";
+let posts = JSON.parse(localStorage.getItem("afw_posts") || "null") || samplePosts;
 
-      if (!data || data.length === 0) {
-        status.textContent = "No posts available yet.";
-        return;
-      }
+function savePosts(){
+ localStorage.setItem("afw_posts",JSON.stringify(posts));
+}
 
-      data.forEach(post => {
-        const article = document.createElement("article");
-        article.className = "post";
+function renderPosts(list=posts){
+ const area=document.getElementById("newsList");
+ area.innerHTML="";
 
-        const heading = document.createElement("h3");
-        heading.textContent = post.title || "Untitled";
+ list.forEach((post)=>{
+  const card=document.createElement("article");
+  card.className="post";
 
-        const paragraph = document.createElement("p");
-        paragraph.textContent = post.content || "";
+  const img=document.createElement("img");
+  img.alt=post.title;
+  img.src=post.image || "https://placehold.co/600x350/102744/62bdff?text=Air+Force+World";
 
-        article.appendChild(heading);
-        article.appendChild(paragraph);
-        postList.appendChild(article);
-      });
-    }
+  const info=document.createElement("div");
+  info.className="post-info";
 
-    if (
-      SUPABASE_URL.startsWith("https://") &&
-      SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY"
-    ) {
-      loadPosts();
-    } else {
-      document.getElementById("status").textContent =
-        "Please connect your Supabase project first.";
-    }
-  </script>
+  const category=document.createElement("small");
+  category.textContent=post.category;
 
+  const title=document.createElement("h3");
+  title.textContent=post.title;
+
+  const description=document.createElement("p");
+  description.textContent="Click to read full details.";
+
+  info.append(category,title,description);
+  card.append(img,info);
+  card.onclick=()=>openPost(post);
+  area.append(card);
+ });
+}
+
+function openPost(post){
+ document.getElementById("detailTitle").textContent=post.title;
+ document.getElementById("detailCategory").textContent=post.category;
+ document.getElementById("detailContent").textContent=post.content;
+ document.getElementById("detailImage").src=post.image || "https://placehold.co/900x400/102744/62bdff?text=Air+Force+World";
+ document.getElementById("detail").style.display="block";
+ document.getElementById("detail").scrollIntoView({behavior:"smooth"});
+}
+
+function closeDetail(){
+ document.getElementById("detail").style.display="none";
+}
+
+function filterPosts(category){
+ renderPosts(posts.filter(post=>post.category===category));
+ document.getElementById("latest").scrollIntoView({behavior:"smooth"});
+}
+
+function showProfile(){
+ document.getElementById("profilePanel").style.display="block";
+ document.getElementById("profilePanel").scrollIntoView({behavior:"smooth"});
+}
+
+function closeProfile(){
+ document.getElementById("profilePanel").style.display="none";
+}
+
+function addPost(){
+ const title=document.getElementById("postTitle").value.trim();
+ const category=document.getElementById("postCategory").value;
+ const image=document.getElementById("postImage").value.trim();
+ const content=document.getElementById("postContent").value.trim();
+
+ if(!title || !content){
+  alert("Please enter a title and news details.");
+  return;
+ }
+
+ posts.unshift({title,category,image,content});
+ savePosts();
+ renderPosts();
+ alert("Demo post added in this browser.");
+
+ document.getElementById("postTitle").value="";
+ document.getElementById("postImage").value="";
+ document.getElementById("postContent").value="";
+}
+
+function sendMessage(event){
+ event.preventDefault();
+
+ const name=document.getElementById("senderName").value.trim();
+ const email=document.getElementById("senderEmail").value.trim();
+ const message=document.getElementById("senderMessage").value.trim();
+
+ const subject=encodeURIComponent("Message from Air Force World website");
+ const body=encodeURIComponent(
+  "Name: "+name+"\nEmail: "+email+"\n\nMessage:\n"+message
+ );
+
+ window.location.href="mailto:"+OWNER_EMAIL+
+  "?subject="+subject+"&body="+body;
+}
+
+document.getElementById("profileEmail").textContent=OWNER_EMAIL;
+renderPosts();
+</script>
 </body>
 </html>
