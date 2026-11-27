@@ -7,138 +7,163 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-dark: #141414;
-      --card-bg: #1c2230;
-      --accent-blue: #3b82f6;
-      --text-light: #f3f4f6;
-      --text-muted: #9ca3af;
-      --border-color: #2d3748;
-      --glow-blue: rgba(59, 130, 246, 0.6);
+      --bg-dark: #0a0f1d;
+      --card-bg: #111a30;
+      --accent-blue: #0077be;
+      --glow-blue: #00f0ff;
+      --text-light: #e0e6ed;
+      --text-muted: #94a3b8;
+      --border-color: #1e293b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-light); line-height: 1.6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-light); line-height: 1.6; overflow-x: hidden; }
 
     /* Navbar */
     header {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 1rem 5%; background: #1a1f2c; border-bottom: 1px solid var(--border-color);
-      position: sticky; top: 0; z-index: 100;
+      padding: 1rem 5%; background: rgba(10, 15, 29, 0.95); border-bottom: 2px solid var(--accent-blue);
+      position: sticky; top: 0; z-index: 100; backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 119, 190, 0.3);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--accent-blue); text-decoration: none; }
-    .brand img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
-    nav a { color: var(--text-light); text-decoration: none; margin: 0 12px; font-size: 0.95rem; cursor: pointer; }
-    nav a:hover { color: var(--accent-blue); }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: bold; font-size: 1.4rem; color: var(--text-light); text-decoration: none; }
+    .brand img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--glow-blue); }
+    nav a { color: var(--text-light); text-decoration: none; margin: 0 15px; font-size: 1rem; cursor: pointer; font-weight: 500; transition: 0.3s; }
+    nav a:hover { color: var(--glow-blue); text-shadow: 0 0 8px var(--glow-blue); }
     .btn {
-      background: var(--accent-blue); color: white; border: none; padding: 8px 16px;
-      border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
-      box-shadow: 0 0 10px var(--glow-blue); transition: 0.3s;
+      background: linear-gradient(90deg, var(--accent-blue), #00599c); color: white; border: none; padding: 10px 20px;
+      border-radius: 50px; cursor: pointer; font-weight: 600; font-size: 1rem;
+      box-shadow: 0 0 15px var(--accent-blue); transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;
     }
-    .btn:hover { opacity: 0.9; box-shadow: 0 0 15px var(--accent-blue); }
-    .btn-danger { background: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.5); }
+    .btn:hover { background: var(--accent-blue); box-shadow: 0 0 25px var(--glow-blue); transform: scale(1.05); }
+    .btn-danger { background: #990000; box-shadow: 0 0 15px rgba(153, 0, 0, 0.6); }
 
     /* Hero & Founder Section */
     .hero {
-      text-align: center; padding: 3rem 5%;
-      background: linear-gradient(180deg, #1e293b 0%, var(--bg-dark) 100%);
+      text-align: center; padding: 4rem 5%;
+      background: radial-gradient(circle at center, #112244 0%, var(--bg-dark) 70%);
+      border-bottom: 1px solid var(--border-color);
     }
-    .hero h1 { color: var(--accent-blue); font-size: 2.5rem; margin-bottom: 0.5rem; text-shadow: 0 0 10px var(--glow-blue); }
+    .hero h1 { 
+      color: var(--text-light); font-size: 3rem; margin-bottom: 0.5rem; 
+      text-shadow: 0 0 10px var(--accent-blue), 0 0 20px var(--accent-blue);
+      letter-spacing: 1px;
+    }
+    .hero p { color: var(--text-muted); font-size: 1.2rem; max-width: 800px; margin: 0 auto 2rem; }
+
+    /* Glowing Founder Card */
+    .founder-wrapper { position: relative; display: inline-block; padding: 5px; border-radius: 50%; background: linear-gradient(45deg, var(--glow-blue), var(--accent-blue), transparent); animation: rotateGlow 10s linear infinite; }
+    @keyframes rotateGlow { 100% { filter: hue-rotate(360deg); } }
+    
     .founder-card {
-      margin: 2rem auto 0; max-width: 350px; background: var(--card-bg);
-      padding: 1.5rem; border-radius: 20px; border: 2px solid var(--accent-blue);
-      box-shadow: 0 0 20px var(--glow-blue); position: relative;
-    }
-    .founder-card::before {
-      content: ''; position: absolute; inset: -4px; border-radius: 24px;
-      padding: 2px; background: linear-gradient(45deg, var(--accent-blue), #34d399, transparent);
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+      background: var(--bg-dark); padding: 2rem; border-radius: 50%; width: 280px; height: 280px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 20px rgba(0, 119, 190, 0.8);
     }
     .founder-card img {
-      width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
-      border: 4px solid var(--accent-blue); margin-bottom: 0.75rem;
-      box-shadow: 0 0 15px var(--accent-blue);
+      width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+      border: 4px solid var(--glow-blue); margin-bottom: 0.5rem;
+      box-shadow: 0 0 20px var(--glow-blue);
     }
-    .founder-card h3 { font-size: 1.4rem; color: #fff; text-shadow: 0 0 5px var(--accent-blue); }
-    .founder-card p { font-size: 0.9rem; color: var(--accent-blue); font-weight: 600; margin-top: 5px; }
+    .founder-card h3 { font-size: 1.6rem; color: #fff; text-shadow: 0 0 10px var(--glow-blue); }
+    .founder-card p { font-size: 1rem; color: var(--glow-blue); font-weight: 600; margin-top: 2px; }
 
     /* Sections Grid */
-    .container { max-width: 1100px; margin: 2rem auto; padding: 0 5%; }
-    .section-title { text-align: center; color: var(--accent-blue); margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 1.5px; text-shadow: 0 0 5px var(--glow-blue); }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .container { max-width: 1200px; margin: 3rem auto; padding: 0 5%; }
+    .section-title { 
+      text-align: center; color: var(--text-light); margin-bottom: 2rem; font-size: 2.2rem;
+      text-transform: uppercase; letter-spacing: 2px; position: relative; padding-bottom: 10px;
+    }
+    .section-title::after {
+      content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100px; height: 3px; background: var(--glow-blue); box-shadow: 0 0 10px var(--glow-blue);
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-bottom: 4rem; }
     .card {
-      background: var(--card-bg); padding: 1.5rem; border-radius: 15px;
-      border: 1px solid var(--border-color); text-align: center; cursor: pointer; transition: 0.3s;
+      background: var(--card-bg); padding: 2rem; border-radius: 20px;
+      border: 1px solid var(--border-color); text-align: center; cursor: pointer; transition: 0.4s;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5); position: relative; overflow: hidden;
     }
-    .card:hover { border-color: var(--accent-blue); transform: translateY(-5px); box-shadow: 0 5px 15px var(--glow-blue); }
-    .card h3 { color: var(--accent-blue); margin-bottom: 0.5rem; font-size: 1.3rem; }
-    .card p { color: var(--text-muted); font-size: 0.95rem; }
+    .card::before {
+      content: ''; position: absolute; inset: 0; border-radius: 20px;
+      padding: 2px; background: linear-gradient(To bottom, var(--accent-blue), transparent);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: 0.4s;
+    }
+    .card:hover { border-color: transparent; transform: translateY(-10px); box-shadow: 0 10px 25px rgba(0, 240, 255, 0.2); }
+    .card:hover::before { opacity: 1; }
+    .card h3 { color: var(--glow-blue); margin-bottom: 1rem; font-size: 1.8rem; text-shadow: 0 0 5px var(--glow-blue); }
+    .card p { color: var(--text-muted); font-size: 1.1rem; }
 
-    /* Posts Feed */
+    /* Dynamic News & Posts Feed */
+    .branch-section { display: none; background: rgba(17, 26, 48, 0.6); border-radius: 20px; padding: 2rem; margin-bottom: 3rem; border: 1px solid var(--accent-blue); box-shadow: 0 0 20px rgba(0, 119, 190, 0.2); }
+    .branch-section.active { display: block; }
+    
     .post-card {
-      background: var(--card-bg); border: 1px solid var(--border-color);
-      border-radius: 15px; padding: 1.5rem; margin-bottom: 1.5rem;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.3); transition: 0.3s;
+      background: var(--card-bg); border-left: 5px solid var(--accent-blue);
+      border-radius: 10px; padding: 2rem; margin-bottom: 2rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5); transition: 0.3s; animation: fadeIn 0.5s ease;
     }
-    .post-card:hover { border-color: var(--border-color); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     .post-badge {
-      display: inline-block; padding: 4px 10px; border-radius: 20px;
-      font-size: 0.8rem; font-weight: bold; margin-bottom: 10px;
-      box-shadow: 0 0 8px var(--glow-blue);
+      display: inline-block; padding: 6px 16px; border-radius: 50px;
+      font-size: 0.9rem; font-weight: bold; margin-bottom: 15px; color: #fff;
+      text-transform: uppercase; letter-spacing: 1px;
     }
-    .badge-air { background: #1e40af; color: #93c5fd; border: 1px solid #3b82f6; }
-    .badge-navy { background: #065f46; color: #6ee7b7; border: 1px solid #10b981; }
-    .badge-army { background: #7c2d12; color: #fdba74; border: 1px solid #f97316; }
+    .badge-Air { background: #00599c; box-shadow: 0 0 10px #00599c; }
+    .badge-Navy { background: #008080; box-shadow: 0 0 10px #008080; }
+    .badge-Army { background: #556b2f; box-shadow: 0 0 10px #556b2f; }
 
-    .post-meta { display: flex; gap: 15px; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px; }
-    .post-media { margin-top: 1.5rem; max-width: 100%; border-radius: 10px; max-height: 500px; display: block; margin-left: auto; margin-right: auto; box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+    .post-meta { display: flex; gap: 20px; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .post-media { margin-top: 1.5rem; max-width: 100%; border-radius: 12px; max-height: 600px; display: block; margin-left: auto; margin-right: auto; box-shadow: 0 0 15px rgba(0,0,0,0.8); border: 1px solid var(--border-color); }
+    .media-placeholder { background: #0a0f1d; padding: 3rem; text-align: center; border-radius: 12px; border: 1px dashed var(--border-color); color: var(--text-muted); margin-top: 1rem; }
 
     /* Contact Form */
     .contact-box {
-      background: var(--card-bg); padding: 2.5rem; border-radius: 15px;
-      border: 1px solid var(--border-color); margin-top: 3rem;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+      background: var(--card-bg); padding: 3rem; border-radius: 20px;
+      border: 1px solid var(--border-color); margin-top: 4rem;
+      box-shadow: 0 0 30px rgba(0,0,0,0.5);
     }
-    .form-group { margin-bottom: 1.5rem; }
-    .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.95rem; font-weight: 600; }
+    .form-group { margin-bottom: 2rem; }
+    .form-group label { display: block; margin-bottom: 0.8rem; font-size: 1.1rem; font-weight: 600; color: #fff; }
     .form-group input, .form-group textarea, .form-group select {
-      width: 100%; padding: 12px; background: #111827; border: 1px solid var(--border-color);
-      color: white; border-radius: 8px; font-size: 1rem; transition: 0.3s;
+      width: 100%; padding: 15px; background: #0a0f1d; border: 1px solid var(--border-color);
+      color: white; border-radius: 10px; font-size: 1.1rem; transition: 0.3s;
     }
     .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
-      outline: none; border-color: var(--accent-blue); box-shadow: 0 0 10px var(--glow-blue);
+      outline: none; border-color: var(--glow-blue); box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
     }
 
     /* Modals */
     .modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-      justify-content: center; align-items: center; z-index: 200; padding: 1rem;
-      backdrop-filter: blur(5px);
+      display: none; position: fixed; inset: 0; background: rgba(10, 15, 29, 0.9);
+      justify-content: center; align-items: center; z-index: 200; padding: 1.5rem;
+      backdrop-filter: blur(10px);
     }
     .modal.active { display: flex; }
     .modal-content {
-      background: #1e293b; padding: 2.5rem; border-radius: 20px;
-      width: 100%; max-width: 650px; max-height: 90vh; overflow-y: auto;
-      border: 2px solid var(--accent-blue); box-shadow: 0 0 30px var(--glow-blue);
+      background: var(--card-bg); padding: 3rem; border-radius: 25px;
+      width: 100%; max-width: 750px; max-height: 90vh; overflow-y: auto;
+      border: 2px solid var(--accent-blue); box-shadow: 0 0 50px rgba(0, 119, 190, 0.5);
+      position: relative;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
-    .close-btn { background: none; border: none; color: white; font-size: 2rem; cursor: pointer; transition: 0.3s; }
-    .close-btn:hover { color: #ef4444; transform: rotate(90deg); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 2px solid var(--border-color); padding-bottom: 15px; }
+    .close-btn { background: #0a0f1d; border: 2px solid var(--border-color); color: white; width: 45px; height: 45px; border-radius: 50%; font-size: 1.5rem; cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+    .close-btn:hover { background: #990000; border-color: #990000; transform: scale(1.1); }
   </style>
 </head>
 <body>
 
   <!-- Header -->
   <header>
-    <a href="#" class="brand" onclick="filterCategory('ALL')">
-      <img id="nav-logo" src="https://via.placeholder.com/32" alt="Logo" />
+    <a href="#" class="brand" onclick="showBranch('ALL')">
+      <img id="nav-logo" src="https://via.placeholder.com/150" alt="Logo" />
       <span id="nav-title">AIR FORCE WORLD</span>
     </a>
     <nav>
-      <a onclick="filterCategory('ALL')">Home</a>
-      <a onclick="filterCategory('Air Force')">Air Force</a>
-      <a onclick="filterCategory('Navy')">Navy</a>
-      <a onclick="filterCategory('Army')">Army</a>
-      <a href="#news-section">Latest News</a>
+      <a onclick="showBranch('ALL')">Home</a>
+      <a onclick="showBranch('Air Force')">Air Force</a>
+      <a onclick="showBranch('Navy')">Navy</a>
+      <a onclick="showBranch('Army')">Army</a>
       <a href="#contact-section">Contact</a>
     </nav>
     <button id="owner-btn" class="btn" onclick="openOwnerModal()">Owner Settings</button>
@@ -147,72 +172,114 @@
   <!-- Hero & Founder Profile -->
   <section class="hero">
     <h1 id="hero-title">WELCOME TO AIR FORCE WORLD</h1>
-    <p>Your destination for Air Force, Navy and Army news. Aircraft • Defence Technology • Military Updates</p>
+    <p>Your ultimate destination for global Air Force, Navy, and Army updates. Defence Technology • Aircraft • Naval Fleets • Ground Forces.</p>
 
-    <div class="founder-card">
-      <img id="founder-img" src="https://via.placeholder.com/150" alt="Founder" />
-      <h3 id="founder-name">Jawad Ahmad</h3>
-      <p id="founder-subtitle">Founder and Owner of this Website</p>
+    <div class="founder-wrapper">
+      <div class="founder-card">
+        <img id="founder-img" src="https://via.placeholder.com/300" alt="Founder" />
+        <h3 id="founder-name">Jawad Ahmad</h3>
+        <p id="founder-subtitle">Founder and Owner</p>
+      </div>
     </div>
   </section>
 
-  <!-- Category Cards -->
+  <!-- Main Container -->
   <div class="container">
-    <h2 class="section-title">Explore Our Sections</h2>
+    <h2 class="section-title">Explore Our Defence Branches</h2>
     <div class="grid-3">
-      <div class="card" onclick="filterCategory('Air Force')">
+      <div class="card" onclick="showBranch('Air Force')">
         <h3>✈ AIR FORCE</h3>
-        <p>Fighter jets, aircraft and aviation news by country.</p>
+        <p>Fighter jets, strategic bombers, and aviation technology updates worldwide.</p>
       </div>
-      <div class="card" onclick="filterCategory('Navy')">
+      <div class="card" onclick="showBranch('Navy')">
         <h3>⚓ NAVY</h3>
-        <p>Warships, submarines and naval technology updates.</p>
+        <p>Aircraft carriers, submarines, warships, and naval defense strategies.</p>
       </div>
-      <div class="card" onclick="filterCategory('Army')">
+      <div class="card" onclick="showBranch('Army')">
         <h3>★ ARMY</h3>
-        <p>Army equipment, ground forces and defence updates.</p>
+        <p>Main battle tanks, artillery, infantry systems, and ground warfare updates.</p>
       </div>
     </div>
 
-    <!-- Dynamic News & Posts Feed -->
-    <div id="news-section" style="margin-top: 3rem;">
-      <h2 id="feed-heading" class="section-title">Latest News & Posts (All)</h2>
-      <div id="posts-container">Loading updates...</div>
+    <!-- Branch Specific Dedicated Sections -->
+    <!-- AIR FORCE SECTION -->
+    <div id="section-Air Force" class="branch-section">
+      <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2rem;">
+        <span style="font-size: 3rem;">✈</span>
+        <div>
+          <h2 style="color: #00599c; font-size: 2.2rem; text-transform: uppercase;">Air Force News & Media</h2>
+          <p style="color: var(--text-muted);">Dedicated feed for aviation and air superiority updates.</p>
+        </div>
+      </div>
+      <div id="container-Air Force">Loading Air Force updates...</div>
+    </div>
+
+    <!-- NAVY SECTION -->
+    <div id="section-Navy" class="branch-section">
+      <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2rem;">
+        <span style="font-size: 3rem;">⚓</span>
+        <div>
+          <h2 style="color: #008080; font-size: 2.2rem; text-transform: uppercase;">Navy News & Media</h2>
+          <p style="color: var(--text-muted);">Dedicated feed for maritime dominance and naval technology.</p>
+        </div>
+      </div>
+      <div id="container-Navy">Loading Navy updates...</div>
+    </div>
+
+    <!-- ARMY SECTION -->
+    <div id="section-Army" class="branch-section">
+      <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2rem;">
+        <span style="font-size: 3rem;">★</span>
+        <div>
+          <h2 style="color: #556b2f; font-size: 2.2rem; text-transform: uppercase;">Army News & Media</h2>
+          <p style="color: var(--text-muted);">Dedicated feed for ground forces and land combat equipment.</p>
+        </div>
+      </div>
+      <div id="container-Army">Loading Army updates...</p>
+        </div>
+      </div>
+      <div id="container-Army">Loading Army updates...</div>
+    </div>
+
+    <!-- ALL POSTS FEED (Default View) -->
+    <div id="section-ALL">
+      <h2 id="feed-heading" class="section-title">Latest Global Military Updates</h2>
+      <div id="container-ALL">Loading all updates...</div>
     </div>
 
     <!-- Contact Section -->
     <div id="contact-section" class="contact-box">
-      <h2 style="color: var(--accent-blue); margin-bottom: 0.5rem; text-shadow: 0 0 5px var(--glow-blue);">CONTACT US</h2>
-      <p style="margin-bottom: 1.5rem; color: var(--text-muted);">Email: <a id="display-email" href="mailto:jawadahmad44@icloud.com" style="color: var(--accent-blue); text-decoration: none;">jawadahmad44@icloud.com</a></p>
+      <h2 style="color: var(--glow-blue); margin-bottom: 1rem; text-align: center; text-transform: uppercase; letter-spacing: 1px;">Contact The Owner</h2>
+      <p style="text-align: center; margin-bottom: 2rem; color: var(--text-muted);">Direct communication channel with Founder Jawad Ahmad.</p>
       <form onsubmit="handleContactSubmit(event)">
         <div class="form-group">
           <label>Your Name</label>
-          <input type="text" id="contact-name" placeholder="Enter your name" required />
+          <input type="text" id="contact-name" placeholder="Enter your full name" required />
         </div>
         <div class="form-group">
           <label>Your Email</label>
-          <input type="email" id="contact-email" placeholder="Enter your email" required />
+          <input type="email" id="contact-email" placeholder="Enter your email address" required />
         </div>
         <div class="form-group">
           <label>Your Message</label>
-          <textarea id="contact-msg" rows="5" placeholder="Write your message here..." required></textarea>
+          <textarea id="contact-msg" rows="6" placeholder="Write your message here..." required></textarea>
         </div>
-        <button type="submit" class="btn" style="width: 100%; padding: 15px; font-size: 1.1rem;">SEND MESSAGE</button>
+        <button type="submit" class="btn" style="width: 100%; padding: 18px; font-size: 1.2rem;">Send Message</button>
       </form>
     </div>
   </div>
 
-  <!-- Owner Login / Settings Modal -->
+  <!-- Owner Authentication & Control Panel Modal -->
   <div id="owner-modal" class="modal">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 id="modal-title" style="color: var(--accent-blue); text-shadow: 0 0 5px var(--glow-blue);">Owner Authentication</h2>
+        <h2 id="modal-title" style="color: var(--glow-blue); text-transform: uppercase; letter-spacing: 1px;">Owner Authentication</h2>
         <button class="close-btn" onclick="closeOwnerModal()">&times;</button>
       </div>
 
       <!-- Login View -->
       <div id="login-view">
-        <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Restricted access. Only the website owner can log in.</p>
+        <p style="color: var(--text-muted); margin-bottom: 2rem; text-align: center;">Restricted Access: Only Jawad Ahmad can authenticate to manage the platform.</p>
         <form onsubmit="handleLogin(event)">
           <div class="form-group">
             <label>Owner Email</label>
@@ -222,79 +289,92 @@
             <label>Password</label>
             <input type="password" id="login-password" required />
           </div>
-          <button type="submit" class="btn" style="width: 100%; padding: 15px;">Login as Owner</button>
+          <button type="submit" class="btn" style="width: 100%; padding: 18px; margin-top: 1rem;">Authorize Access</button>
         </form>
       </div>
 
-      <!-- Authenticated Owner Dashboard View -->
+      <!-- Authenticated Dashboard View -->
       <div id="dashboard-view" style="display: none;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: #111827; padding: 1rem; border-radius: 10px; border-left: 4px solid #10b981;">
-          <span style="color: #10b981; font-weight: bold; display: flex; align-items: center; gap: 8px;">
-            <span style="width: 10px; height: 10px; background: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981;"></span>
-            Authenticated as Owner
-          </span>
-          <button class="btn btn-danger" onclick="handleLogout()">Logout</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; background: #0a0f1d; padding: 1.5rem; border-radius: 12px; border-left: 5px solid #00f0ff;">
+          <div>
+            <span style="color: #00f0ff; font-weight: bold; display: flex; align-items: center; gap: 10px; font-size: 1.1rem;">
+              <span style="width: 12px; height: 12px; background: #00f0ff; border-radius: 50%; box-shadow: 0 0 10px #00f0ff;"></span>
+              Authenticated: Jawad Ahmad (Owner)
+            </span>
+          </div>
+          <button class="btn btn-danger" onclick="handleLogout()">Secure Logout</button>
         </div>
 
-        <!-- Update Site & Founder Settings -->
-        <h3 style="margin-bottom: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; color: #fff;">⚙ Site & Founder Settings</h3>
-        <form onsubmit="saveSiteSettings(event)">
-          <div class="form-group">
-            <label>Website Title</label>
-            <input type="text" id="set-title" required />
-          </div>
-          <div class="form-group">
-            <label>Website Icon / Logo (Upload new to replace)</label>
-            <input type="file" id="set-logo-file" accept="image/*" />
-          </div>
-          <div class="form-group">
-            <label>Founder Name</label>
-            <input type="text" id="set-founder-name" required />
-          </div>
-          <div class="form-group">
-            <label>Founder Subtitle</label>
-            <input type="text" id="set-founder-subtitle" required />
-          </div>
-          <div class="form-group">
-            <label>Founder Photo (Upload new to replace)</label>
-            <input type="file" id="set-founder-file" accept="image/*" />
-          </div>
-          <div class="form-group">
-            <label>Contact Email</label>
-            <input type="email" id="set-email" required />
-          </div>
-          <button type="submit" class="btn" style="width: 100%; padding: 12px; margin-bottom: 2rem;">Save Site Settings</button>
-        </form>
+        <!-- Section 1: Update Platform & Founder Settings -->
+        <div style="background: #0d162d; padding: 2rem; border-radius: 15px; margin-bottom: 3rem; border: 1px solid var(--accent-blue);">
+          <h3 style="color: #fff; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; font-size: 1.4rem;">⚙ Platform & Founder Configuration</h3>
+          <form onsubmit="saveSiteSettings(event)">
+            <div class="form-group">
+              <label>Website Title</label>
+              <input type="text" id="set-title" required />
+            </div>
+            <div class="form-group">
+              <label>Website Icon / Logo (Upload new file to replace)</label>
+              <input type="file" id="set-logo-file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label>Founder Name</label>
+              <input type="text" id="set-founder-name" required />
+            </div>
+            <div class="form-group">
+              <label>Founder Subtitle</label>
+              <input type="text" id="set-founder-subtitle" required />
+            </div>
+            <div class="form-group">
+              <label>Founder Photo (Upload new file to replace)</label>
+              <input type="file" id="set-founder-file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label>Contact Email</label>
+              <input type="email" id="set-email" required />
+            </div>
+            <button type="submit" class="btn" style="width: 100%; padding: 15px; margin-top: 1.5rem;">Save Configuration</button>
+          </form>
+        </div>
 
-        <!-- Publish New Post -->
-        <h3 style="margin: 2rem 0 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; color: #fff;">+ Publish Military Update</h3>
-        <form onsubmit="createPost(event)">
-          <div class="form-group">
-            <label>Section / Category</label>
-            <select id="post-category" required>
-              <option value="Air Force">Air Force</option>
-              <option value="Navy">Navy</option>
-              <option value="Army">Army</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Country (e.g., USA, India, Pakistan, Global)</label>
-            <input type="text" id="post-country" placeholder="Enter country name" required />
-          </div>
-          <div class="form-group">
-            <label>Headline / Title</label>
-            <input type="text" id="post-title" placeholder="What happened today?" required />
-          </div>
-          <div class="form-group">
-            <label>Full Details</label>
-            <textarea id="post-content" rows="6" placeholder="Write full news details..." required></textarea>
-          </div>
-          <div class="form-group">
-            <label>Attach Picture or Video</label>
-            <input type="file" id="post-media-file" accept="image/*,video/*" />
-          </div>
-          <button type="submit" class="btn" style="width: 100%; padding: 15px; background: #10b981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);">Publish Post</button>
-        </form>
+        <!-- Section 2: Publish New Update -->
+        <div style="background: #0d162d; padding: 2rem; border-radius: 15px; margin-bottom: 3rem; border: 1px solid var(--border-color);">
+          <h3 style="color: #fff; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; font-size: 1.4rem;">+ Publish Dedicated Branch Update</h3>
+          <form onsubmit="createPost(event)">
+            <div class="form-group">
+              <label>Target Defence Branch</label>
+              <select id="post-category" required>
+                <option value="Air Force">Air Force</option>
+                <option value="Navy">Navy</option>
+                <option value="Army">Army</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Country / Region</label>
+              <input type="text" id="post-country" placeholder="e.g., USA, Pakistan, Global" required />
+            </div>
+            <div class="form-group">
+              <label>Headline</label>
+              <input type="text" id="post-title" placeholder="Enter update headline" required />
+            </div>
+            <div class="form-group">
+              <label>Comprehensive Details</label>
+              <textarea id="post-content" rows="6" placeholder="Write detailed update content..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Attach Media (High-Res Picture or Video)</label>
+              <input type="file" id="post-media-file" accept="image/*,video/*" />
+            </div>
+            <button type="submit" class="btn" style="width: 100%; padding: 18px; background: #008080; box-shadow: 0 0 20px rgba(0, 128, 128, 0.8); font-size: 1.2rem;">Publish to Branch Feed</button>
+          </form>
+        </div>
+
+        <!-- Section 3: Manage Existing Posts (Edit/Delete) -->
+        <div style="background: #0d162d; padding: 2rem; border-radius: 15px;">
+          <h3 style="color: #fff; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; font-size: 1.4rem;">✏️ Manage / Delete Published Content</h3>
+          <div id="manage-posts-container">Loading content for management...</div>
+        </div>
+
       </div>
     </div>
   </div>
@@ -320,6 +400,7 @@
 
       await loadSiteSettings();
       await loadPosts();
+      showBranch('ALL'); // Default view
     }
 
     async function loadSiteSettings() {
@@ -328,13 +409,11 @@
         currentSettings = data;
         document.title = data.site_title;
         document.getElementById('nav-title').textContent = data.site_title;
-        document.getElementById('hero-title').textContent = `WELCOME TO ${data.site_title}`;
+        document.getElementById('hero-title').textContent = `WELCOME TO ${data.site_title.toUpperCase()}`;
         if (data.site_logo_url) document.getElementById('nav-logo').src = data.site_logo_url;
         document.getElementById('founder-name').textContent = data.founder_name;
         document.getElementById('founder-subtitle').textContent = data.founder_subtitle;
         if (data.founder_image_url) document.getElementById('founder-img').src = data.founder_image_url;
-        document.getElementById('display-email').textContent = data.contact_email;
-        document.getElementById('display-email').href = `mailto:${data.contact_email}`;
 
         // Populate owner form
         document.getElementById('set-title').value = data.site_title;
@@ -348,56 +427,63 @@
       const { data, error } = await supabase.from('posts').select('*').order('created_at', { ascending: false });
       if (data) {
         allPosts = data;
-        renderPosts('ALL');
+        renderAllFeeds();
       }
     }
 
-    function filterCategory(category) {
-      document.getElementById('feed-heading').textContent =
-        category === 'ALL' ? 'Latest News & Posts (All)' : `${category} Updates & News`;
-      renderPosts(category);
-      document.getElementById('news-section').scrollIntoView({ behavior: 'smooth' });
+    function showBranch(branch) {
+      // Hide all branch sections
+      document.getElementById('section-Air Force').classList.remove('active');
+      document.getElementById('section-Navy').classList.remove('active');
+      document.getElementById('section-Army').classList.remove('active');
+      document.getElementById('section-ALL').style.display = 'none';
+
+      if (branch === 'ALL') {
+        document.getElementById('section-ALL').style.display = 'block';
+        document.getElementById('feed-heading').textContent = 'Latest Global Military Updates';
+      } else {
+        document.getElementById(`section-${branch}`).classList.add('active');
+      }
+      
+      const el = branch === 'ALL' ? document.getElementById('section-ALL') : document.getElementById(`section-${branch}`);
+      el.scrollIntoView({ behavior: 'smooth' });
     }
 
-    function renderPosts(category) {
-      const container = document.getElementById('posts-container');
-      const filtered = category === 'ALL' ? allPosts : allPosts.filter(p => p.category === category);
+    function renderAllFeeds() {
+      const branches = ['ALL', 'Air Force', 'Navy', 'Army'];
+      branches.forEach(branch => {
+        const container = document.getElementById(`container-${branch}`);
+        const filtered = branch === 'ALL' ? allPosts : allPosts.filter(p => p.category === branch);
 
-      if (filtered.length === 0) {
-        container.innerHTML = `<p style="text-align:center; color: var(--text-muted); padding: 2rem;">No updates published in ${category} yet.</p>`;
-        return;
-      }
-
-      container.innerHTML = filtered.map(post => {
-        let mediaHTML = '';
-        if (post.media_url && post.media_type === 'image') {
-          mediaHTML = `<img src="${post.media_url}" class="post-media" alt="Post Media" />`;
-        } else if (post.media_url && post.media_type === 'video') {
-          mediaHTML = `<video src="${post.media_url}" class="post-media" controls></video>`;
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="media-placeholder">No updates published in ${branch} yet.</div>`;
+          return;
         }
 
-        let badgeClass = 'badge-air';
-        if (post.category === 'Navy') badgeClass = 'badge-navy';
-        if (post.category === 'Army') badgeClass = 'badge-army';
+        container.innerHTML = filtered.map(post => {
+          let mediaHTML = '';
+          if (post.media_url && post.media_type === 'image') {
+            mediaHTML = `<img src="${post.media_url}" class="post-media" alt="Post Media" />`;
+          } else if (post.media_url && post.media_type === 'video') {
+            mediaHTML = `<video src="${post.media_url}" class="post-media" controls></video>`;
+          }
 
-        const deleteBtn = currentUser
-          ? `<button class="btn btn-danger" style="float:right; padding:6px 12px; font-size:0.8rem;" onclick="deletePost('${post.id}')">Delete Post</button>`
-          : '';
-
-        return `
-          <div class="post-card">
-            ${deleteBtn}
-            <span class="post-badge ${badgeClass}">${post.category.toUpperCase()}</span>
-            <div class="post-meta">
-              <span>📍 Country: <strong>${post.country}</strong></span>
-              <span>📅 ${new Date(post.created_at).toLocaleDateString()}</span>
+          return `
+            <div class="post-card">
+              <span class="post-badge badge-${post.category}">${post.category.toUpperCase()}</span>
+              <div class="post-meta">
+                <span>📍 Country: <strong>${post.country}</strong></span>
+                <span>📅 ${new Date(post.created_at).toLocaleDateString()}</span>
+              </div>
+              <h3 style="margin-bottom: 1rem; color: #fff; font-size: 1.5rem;">${post.title}</h3>
+              <p style="color: #cbd5e1; white-space: pre-line; font-size: 1.15rem; line-height: 1.8;">${post.content}</p>
+              ${mediaHTML}
             </div>
-            <h3 style="margin-bottom: 0.75rem; color: #fff;">${post.title}</h3>
-            <p style="color: #d1d5db; white-space: pre-line; font-size: 1.05rem; line-height: 1.8;">${post.content}</p>
-            ${mediaHTML}
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      });
+
+      renderManagementList();
     }
 
     // 3. Authentication Handlers
@@ -408,12 +494,11 @@
 
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        alert('Login Failed: ' + error.message);
+        alert('Authentication Failed: ' + error.message);
       } else {
         currentUser = data.user;
         updateAuthUI();
-        renderPosts('ALL');
-        alert('Welcome back, Owner!');
+        alert('Welcome back, Jawad Ahmad!');
       }
     }
 
@@ -422,7 +507,6 @@
       currentUser = null;
       updateAuthUI();
       closeOwnerModal();
-      renderPosts('ALL');
     }
 
     function updateAuthUI() {
@@ -476,14 +560,14 @@
         const { error } = await supabase.from('site_settings').update(updates).eq('id', 1);
         if (error) throw error;
 
-        alert('Site settings updated successfully!');
+        alert('Platform configuration updated successfully!');
         await loadSiteSettings();
       } catch (err) {
-        alert('Error saving settings: ' + err.message);
+        alert('Error saving configuration: ' + err.message);
       }
     }
 
-    // 6. Create & Delete Posts
+    // 6. Create, Edit & Delete Posts
     async function createPost(e) {
       e.preventDefault();
       try {
@@ -508,22 +592,44 @@
         const { error } = await supabase.from('posts').insert([newPost]);
         if (error) throw error;
 
-        alert('Post published successfully!');
+        alert('Update successfully published to branch feed!');
         e.target.reset();
         await loadPosts();
+        showBranch(newPost.category);
       } catch (err) {
-        alert('Error publishing post: ' + err.message);
+        alert('Error publishing update: ' + err.message);
       }
     }
 
+    function renderManagementList() {
+      const container = document.getElementById('manage-posts-container');
+      if (allPosts.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); text-align: center;">No content available to manage.</p>`;
+        return;
+      }
+
+      container.innerHTML = allPosts.map(post => `
+        <div style="background: rgba(10, 15, 29, 0.8); border: 1px solid var(--border-color); padding: 1.5rem; border-radius: 10px; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <span style="font-size: 0.8rem; background: var(--accent-blue); padding: 2px 8px; border-radius: 4px;">${post.category}</span>
+            <h4 style="color: #fff; margin: 5px 0;">${post.title}</h4>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">${new Date(post.created_at).toLocaleDateString()}</span>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 0.9rem;" onclick="deletePost('${post.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     async function deletePost(id) {
-      if (!confirm('Are you sure you want to delete this post?')) return;
+      if (!confirm('Are you certain you want to permanently delete this branch update?')) return;
       const { error } = await supabase.from('posts').delete().eq('id', id);
       if (!error) {
-        alert('Post deleted.');
+        alert('Update successfully deleted.');
         await loadPosts();
       } else {
-        alert('Error deleting post.');
+        alert('Error deleting update.');
       }
     }
 
@@ -534,7 +640,7 @@
       const email = document.getElementById('contact-email').value;
       const msg = document.getElementById('contact-msg').value;
       const ownerEmail = currentSettings.contact_email || 'jawadahmad44@icloud.com';
-      window.location.href = `mailto:${ownerEmail}?subject=Message from ${encodeURIComponent(name)} (${encodeURIComponent(email)})&body=${encodeURIComponent(msg)}`;
+      window.location.href = `mailto:${ownerEmail}?subject=Communication from ${encodeURIComponent(name)} (${encodeURIComponent(email)})&body=${encodeURIComponent(msg)}`;
     }
 
     function openOwnerModal() { document.getElementById('owner-modal').classList.add('active'); }
