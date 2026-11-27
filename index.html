@@ -1,276 +1,502 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Air Force World</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Arial,sans-serif;background:#050a14;color:white}
-header{padding:18px 5%;background:#09172b;border-bottom:1px solid #1689df;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
-.logo{font-size:23px;font-weight:bold;color:#55baff}
-nav{display:flex;gap:15px;flex-wrap:wrap}
-nav a{color:white;text-decoration:none}
-nav a:hover{color:#55baff}
-button{background:#087bc5;color:white;border:0;padding:11px 16px;border-radius:6px;cursor:pointer}
-button:hover{background:#159eea}
-.hero{text-align:center;padding:75px 15px;background:radial-gradient(ellipse at top,#174a78,#050a14 70%)}
-.hero h1{font-size:clamp(30px,6vw,52px);color:#62bdff;margin-bottom:15px}
-.hero p{color:#d0e5f7;line-height:1.7}
-h2{color:#62bdff;text-align:center;margin:35px 0 20px}
-.categories,.news{padding:10px 5%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.category,.post{background:#0d1d33;border:1px solid #174d78;border-radius:12px;overflow:hidden}
-.category{padding:28px;text-align:center;cursor:pointer}
-.category h3{color:#62bdff;font-size:22px;margin-bottom:12px}
-.category p,.post p{color:#c4d7e9;line-height:1.6}
-.category:hover,.post:hover{border-color:#62bdff;transform:translateY(-3px)}
-.post{cursor:pointer}
-.post img{width:100%;height:165px;object-fit:cover;background:#132a45}
-.post-info{padding:16px}
-.post-info small{color:#62bdff}
-.post-info h3{margin:9px 0;color:white}
-#detail,#dashboard,#profilePanel{display:none;margin:25px 5%;padding:22px;background:#0d1d33;border:1px solid #287db7;border-radius:12px}
-#detail img{width:100%;max-height:350px;object-fit:cover;margin:15px 0}
-#detail p{line-height:1.8;color:#d4e4f5}
-input,textarea,select{width:100%;padding:12px;margin:8px 0 15px;background:#071326;color:white;border:1px solid #28628c;border-radius:6px}
-textarea{min-height:110px}
-label{color:#b9d8f1}
-.panel-title{margin:0 0 20px;text-align:left}
-.contact{margin:35px 5%;padding:25px;background:#0d1d33;border:1px solid #287db7;border-radius:12px}
-.contact h2{text-align:left;margin:0 0 15px}
-.contact p{line-height:1.8;color:#d4e4f5;margin-bottom:15px}
-.contact a{color:#62bdff}
-footer{text-align:center;padding:30px;color:#91abc4;margin-top:40px;border-top:1px solid #174d78}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Force World</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-dark: #141414;
+      --card-bg: #1c2230;
+      --accent-blue: #3b82f6;
+      --text-light: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #2d3748;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background-color: var(--bg-dark); color: var(--text-light); line-height: 1.6; }
+
+    /* Navbar */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1rem 5%; background: #1a1f2c; border-bottom: 1px solid var(--border-color);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 1.2rem; color: var(--accent-blue); text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    nav a { color: var(--text-light); text-decoration: none; margin: 0 12px; font-size: 0.95rem; cursor: pointer; }
+    nav a:hover { color: var(--accent-blue); }
+    .btn {
+      background: var(--accent-blue); color: white; border: none; padding: 8px 16px;
+      border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-danger { background: #ef4444; }
+
+    /* Hero & Founder Section */
+    .hero {
+      text-align: center; padding: 3rem 5%;
+      background: linear-gradient(180deg, #1e293b 0%, var(--bg-dark) 100%);
+    }
+    .hero h1 { color: var(--accent-blue); font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .founder-card {
+      margin: 2rem auto 0; max-width: 350px; background: var(--card-bg);
+      padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);
+    }
+    .founder-card img {
+      width: 110px; height: 110px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--accent-blue); margin-bottom: 0.75rem;
+    }
+    .founder-card h3 { font-size: 1.2rem; color: #fff; }
+    .founder-card p { font-size: 0.85rem; color: var(--accent-blue); font-weight: 600; }
+
+    /* Sections Grid */
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 5%; }
+    .section-title { text-align: center; color: var(--accent-blue); margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 1px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; }
+    .card {
+      background: var(--card-bg); padding: 1.5rem; border-radius: 10px;
+      border: 1px solid var(--border-color); text-align: center; cursor: pointer; transition: 0.2s;
+    }
+    .card:hover { border-color: var(--accent-blue); transform: translateY(-3px); }
+    .card h3 { color: var(--accent-blue); margin-bottom: 0.5rem; }
+
+    /* Posts Feed */
+    .post-card {
+      background: var(--card-bg); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem;
+    }
+    .post-meta { display: flex; gap: 10px; font-size: 0.85rem; color: var(--accent-blue); margin-bottom: 0.5rem; font-weight: bold; }
+    .post-media { margin-top: 1rem; max-width: 100%; border-radius: 8px; max-height: 450px; display: block; }
+
+    /* Contact Form */
+    .contact-box {
+      background: var(--card-bg); padding: 2rem; border-radius: 10px;
+      border: 1px solid var(--border-color); margin-top: 3rem;
+    }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.4rem; font-size: 0.9rem; }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 10px; background: #111827; border: 1px solid var(--border-color);
+      color: white; border-radius: 6px;
+    }
+
+    /* Modals */
+    .modal {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      justify-content: center; align-items: center; z-index: 200; padding: 1rem;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: var(--card-bg); padding: 2rem; border-radius: 12px;
+      width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+      border: 1px solid var(--border-color);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    .close-btn { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+  </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">✈ AIR FORCE WORLD</div>
-  <nav>
-    <a href="#home">Home</a>
-    <a href="#airforce">Air Force</a>
-    <a href="#navy">Navy</a>
-    <a href="#army">Army</a>
-    <a href="#latest">Latest News</a>
-    <a href="#contact">Contact</a>
-  </nav>
-  <button onclick="showProfile()">👤 Profile</button>
-</header>
+  <!-- Header -->
+  <header>
+    <a href="#" class="brand" onclick="filterCategory('ALL')">
+      <img id="nav-logo" src="https://via.placeholder.com/32" alt="Logo" />
+      <span id="nav-title">AIR FORCE WORLD</span>
+    </a>
+    <nav>
+      <a onclick="filterCategory('ALL')">Home</a>
+      <a onclick="filterCategory('Air Force')">Air Force</a>
+      <a onclick="filterCategory('Navy')">Navy</a>
+      <a onclick="filterCategory('Army')">Army</a>
+      <a href="#news-section">Latest News</a>
+      <a href="#contact-section">Contact</a>
+    </nav>
+    <button id="owner-btn" class="btn" onclick="openOwnerModal()">Owner Settings</button>
+  </header>
 
-<section class="hero" id="home">
-  <h1>WELCOME TO AIR FORCE WORLD</h1>
-  <p>Your destination for Air Force, Navy and Army news.</p>
-  <p>Aircraft • Defence Technology • Military Updates</p>
-</section>
+  <!-- Hero & Founder Profile -->
+  <section class="hero">
+    <h1 id="hero-title">WELCOME TO AIR FORCE WORLD</h1>
+    <p>Your destination for Air Force, Navy and Army news. Aircraft • Defence Technology • Military Updates</p>
 
-<h2>EXPLORE OUR SECTIONS</h2>
-<section class="categories">
-  <div class="category" id="airforce" onclick="filterPosts('Air Force')">
-    <h3>✈ AIR FORCE</h3>
-    <p>Fighter jets, aircraft and aviation news.</p>
+    <div class="founder-card">
+      <img id="founder-img" src="https://via.placeholder.com/150" alt="Founder" />
+      <h3 id="founder-name">Jawad Ahmad</h3>
+      <p id="founder-subtitle">Founder and Owner of this Website</p>
+    </div>
+  </section>
+
+  <!-- Category Cards -->
+  <div class="container">
+    <h2 class="section-title">Explore Our Sections</h2>
+    <div class="grid-3">
+      <div class="card" onclick="filterCategory('Air Force')">
+        <h3>✈ AIR FORCE</h3>
+        <p>Fighter jets, aircraft and aviation news by country.</p>
+      </div>
+      <div class="card" onclick="filterCategory('Navy')">
+        <h3>⚓ NAVY</h3>
+        <p>Warships, submarines and naval technology updates.</p>
+      </div>
+      <div class="card" onclick="filterCategory('Army')">
+        <h3>★ ARMY</h3>
+        <p>Army equipment, ground forces and defence updates.</p>
+      </div>
+    </div>
+
+    <!-- Dynamic News & Posts Feed -->
+    <div id="news-section" style="margin-top: 3rem;">
+      <h2 id="feed-heading" class="section-title">Latest News & Posts (All)</h2>
+      <div id="posts-container">Loading updates...</div>
+    </div>
+
+    <!-- Contact Section -->
+    <div id="contact-section" class="contact-box">
+      <h2 style="color: var(--accent-blue); margin-bottom: 0.5rem;">CONTACT US</h2>
+      <p style="margin-bottom: 1.5rem;">Email: <a id="display-email" href="mailto:jawadahmad44@icloud.com" style="color: var(--accent-blue);">jawadahmad44@icloud.com</a></p>
+      <form onsubmit="handleContactSubmit(event)">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="contact-name" placeholder="Enter your name" required />
+        </div>
+        <div class="form-group">
+          <label>Your Email</label>
+          <input type="email" id="contact-email" placeholder="Enter your email" required />
+        </div>
+        <div class="form-group">
+          <label>Your Message</label>
+          <textarea id="contact-msg" rows="4" placeholder="Write your message here..." required></textarea>
+        </div>
+        <button type="submit" class="btn">SEND MESSAGE</button>
+      </form>
+    </div>
   </div>
-  <div class="category" id="navy" onclick="filterPosts('Navy')">
-    <h3>⚓ NAVY</h3>
-    <p>Warships, submarines and naval technology.</p>
+
+  <!-- Owner Login / Settings Modal -->
+  <div id="owner-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title" style="color: var(--accent-blue);">Owner Authentication</h2>
+        <button class="close-btn" onclick="closeOwnerModal()">&times;</button>
+      </div>
+
+      <!-- Login View -->
+      <div id="login-view">
+        <p style="color: var(--text-muted); margin-bottom: 1rem;">Restricted access. Only the website owner can log in.</p>
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>Owner Email</label>
+            <input type="email" id="login-email" required />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" required />
+          </div>
+          <button type="submit" class="btn">Login as Owner</button>
+        </form>
+      </div>
+
+      <!-- Authenticated Owner Dashboard View -->
+      <div id="dashboard-view" style="display: none;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+          <span style="color: #10b981; font-weight: bold;">● Authenticated as Owner</span>
+          <button class="btn btn-danger" onclick="handleLogout()">Logout</button>
+        </div>
+
+        <!-- Update Site & Founder Settings -->
+        <h3 style="margin-bottom: 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">Site & Founder Settings</h3>
+        <form onsubmit="saveSiteSettings(event)">
+          <div class="form-group">
+            <label>Website Title</label>
+            <input type="text" id="set-title" required />
+          </div>
+          <div class="form-group">
+            <label>Website Icon / Logo (Upload new)</label>
+            <input type="file" id="set-logo-file" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label>Founder Name</label>
+            <input type="text" id="set-founder-name" required />
+          </div>
+          <div class="form-group">
+            <label>Founder Subtitle</label>
+            <input type="text" id="set-founder-subtitle" required />
+          </div>
+          <div class="form-group">
+            <label>Founder Photo (Upload new)</label>
+            <input type="file" id="set-founder-file" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label>Contact Email</label>
+            <input type="email" id="set-email" required />
+          </div>
+          <button type="submit" class="btn">Save Site Settings</button>
+        </form>
+
+        <!-- Publish New Post -->
+        <h3 style="margin: 2rem 0 0.75rem; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">Publish Military Update</h3>
+        <form onsubmit="createPost(event)">
+          <div class="form-group">
+            <label>Section / Category</label>
+            <select id="post-category" required>
+              <option value="Air Force">Air Force</option>
+              <option value="Navy">Navy</option>
+              <option value="Army">Army</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Country (e.g., USA, India, Pakistan, Global)</label>
+            <input type="text" id="post-country" placeholder="Enter country name" required />
+          </div>
+          <div class="form-group">
+            <label>Headline / Title</label>
+            <input type="text" id="post-title" placeholder="What happened today?" required />
+          </div>
+          <div class="form-group">
+            <label>Full Details</label>
+            <textarea id="post-content" rows="4" placeholder="Write full news details..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label>Attach Picture or Video</label>
+            <input type="file" id="post-media-file" accept="image/*,video/*" />
+          </div>
+          <button type="submit" class="btn">Publish Post</button>
+        </form>
+      </div>
+    </div>
   </div>
-  <div class="category" id="army" onclick="filterPosts('Army')">
-    <h3>★ ARMY</h3>
-    <p>Army equipment and defence updates.</p>
-  </div>
-</section>
 
-<h2 id="latest">OUR LATEST NEWS & POSTS</h2>
-<div class="news" id="newsList"></div>
+  <script>
+    // 1. Initialize Supabase (Replace with your project credentials)
+    const SUPABASE_URL = 'hgcygqknryajwsshmfwq';
+    const SUPABASE_ANON_KEY = 'sb_publishable_rwK6BiXaMYQwyrVpWLxBTA_ffMRvAQK';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-<section id="detail">
-  <button onclick="closeDetail()">← Back to News</button>
-  <h2 id="detailTitle" style="text-align:left"></h2>
-  <small id="detailCategory"></small>
-  <img id="detailImage" alt="News image">
-  <p id="detailContent"></p>
-</section>
+    let currentSettings = {};
+    let allPosts = [];
+    let currentUser = null;
 
-<section id="profilePanel">
-  <h2 class="panel-title">MY PROFILE</h2>
-  <p id="profileEmail">jawadahmad44@icloud.com</p>
-  <button onclick="closeProfile()">Close</button>
-</section>
+    // 2. Load Initial Data
+    async function init() {
+      const { data: { session } } = await supabase.auth.getSession();
+      currentUser = session?.user || null;
+      updateAuthUI();
 
-<section id="dashboard">
-  <h2 class="panel-title">OWNER DASHBOARD</h2>
-  <p style="color:#ffcf70;margin-bottom:15px">
-    Demo dashboard only. Secure owner login and Supabase connection are not active yet.
-  </p>
-  <label>Post Title</label>
-  <input id="postTitle" placeholder="Enter news title">
-  <label>Category</label>
-  <select id="postCategory">
-    <option>Air Force</option>
-    <option>Navy</option>
-    <option>Army</option>
-  </select>
-  <label>Image URL</label>
-  <input id="postImage" placeholder="Paste image URL">
-  <label>Full News Details</label>
-  <textarea id="postContent" placeholder="Write full news details"></textarea>
-  <button onclick="addPost()">Publish Demo Post</button>
-</section>
+      await loadSiteSettings();
+      await loadPosts();
+    }
 
-<section class="contact" id="contact">
-  <h2>CONTACT US</h2>
-  <p>Email:
-    <a href="mailto:jawadahmad44@icloud.com">jawadahmad44@icloud.com</a>
-  </p>
+    async function loadSiteSettings() {
+      const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).single();
+      if (data) {
+        currentSettings = data;
+        document.title = data.site_title;
+        document.getElementById('nav-title').textContent = data.site_title;
+        document.getElementById('hero-title').textContent = `WELCOME TO ${data.site_title}`;
+        if (data.site_logo_url) document.getElementById('nav-logo').src = data.site_logo_url;
+        document.getElementById('founder-name').textContent = data.founder_name;
+        document.getElementById('founder-subtitle').textContent = data.founder_subtitle;
+        if (data.founder_image_url) document.getElementById('founder-img').src = data.founder_image_url;
+        document.getElementById('display-email').textContent = data.contact_email;
+        document.getElementById('display-email').href = `mailto:${data.contact_email}`;
 
-  <h2 style="margin-top:25px">SEND US A MESSAGE</h2>
-  <form onsubmit="sendMessage(event)">
-    <label>Your Name</label>
-    <input id="senderName" type="text" placeholder="Enter your name" required>
+        // Populate owner form
+        document.getElementById('set-title').value = data.site_title;
+        document.getElementById('set-founder-name').value = data.founder_name;
+        document.getElementById('set-founder-subtitle').value = data.founder_subtitle;
+        document.getElementById('set-email').value = data.contact_email;
+      }
+    }
 
-    <label>Your Email</label>
-    <input id="senderEmail" type="email" placeholder="Enter your email" required>
+    async function loadPosts() {
+      const { data, error } = await supabase.from('posts').select('*').order('created_at', { ascending: false });
+      if (data) {
+        allPosts = data;
+        renderPosts('ALL');
+      }
+    }
 
-    <label>Your Message</label>
-    <textarea id="senderMessage" placeholder="Write your message here..." required></textarea>
+    function filterCategory(category) {
+      document.getElementById('feed-heading').textContent =
+        category === 'ALL' ? 'Latest News & Posts (All)' : `${category} Updates & News`;
+      renderPosts(category);
+      document.getElementById('news-section').scrollIntoView({ behavior: 'smooth' });
+    }
 
-    <button type="submit">SEND MESSAGE</button>
-  </form>
-</section>
+    function renderPosts(category) {
+      const container = document.getElementById('posts-container');
+      const filtered = category === 'ALL' ? allPosts : allPosts.filter(p => p.category === category);
 
-<footer>
-  <p>© 2026 Air Force World. All Rights Reserved.</p>
-  <p>Air Force | Navy | Army | Latest Defence News</p>
-  <p>Contact: jawadahmad44@icloud.com</p>
-</footer>
+      if (filtered.length === 0) {
+        container.innerHTML = `<p style="text-align:center; color: var(--text-muted);">No updates published in ${category} yet.</p>`;
+        return;
+      }
 
-<script>
-const OWNER_EMAIL = "jawadahmad44@icloud.com";
+      container.innerHTML = filtered.map(post => {
+        let mediaHTML = '';
+        if (post.media_url && post.media_type === 'image') {
+          mediaHTML = `<img src="${post.media_url}" class="post-media" alt="Post Media" />`;
+        } else if (post.media_url && post.media_type === 'video') {
+          mediaHTML = `<video src="${post.media_url}" class="post-media" controls></video>`;
+        }
 
-const samplePosts = [
- {
-  title:"Fighter Aircraft Updates",
-  category:"Air Force",
-  content:"Welcome to Air Force World. This section will feature fighter aircraft, aviation technology and the latest air force updates.",
-  image:""
- },
- {
-  title:"Naval Technology Updates",
-  category:"Navy",
-  content:"This section will feature naval technology, warships, submarines and naval news.",
-  image:""
- },
- {
-  title:"Army Defence Updates",
-  category:"Army",
-  content:"This section will feature army equipment, defence technology and army news.",
-  image:""
- }
-];
+        const deleteBtn = currentUser
+          ? `<button class="btn btn-danger" style="float:right; padding:4px 10px; font-size:0.8rem;" onclick="deletePost('${post.id}')">Delete</button>`
+          : '';
 
-let posts = JSON.parse(localStorage.getItem("afw_posts") || "null") || samplePosts;
+        return `
+          <div class="post-card">
+            ${deleteBtn}
+            <div class="post-meta">
+              <span>[${post.category.toUpperCase()}]</span>
+              <span>• Country: ${post.country}</span>
+              <span>• ${new Date(post.created_at).toLocaleDateString()}</span>
+            </div>
+            <h3 style="margin-bottom: 0.5rem;">${post.title}</h3>
+            <p style="color: #d1d5db; white-space: pre-line;">${post.content}</p>
+            ${mediaHTML}
+          </div>
+        `;
+      }).join('');
+    }
 
-function savePosts(){
- localStorage.setItem("afw_posts",JSON.stringify(posts));
-}
+    // 3. Authentication Handlers
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
 
-function renderPosts(list=posts){
- const area=document.getElementById("newsList");
- area.innerHTML="";
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert('Login Failed: ' + error.message);
+      } else {
+        currentUser = data.user;
+        updateAuthUI();
+        renderPosts('ALL');
+      }
+    }
 
- list.forEach((post)=>{
-  const card=document.createElement("article");
-  card.className="post";
+    async function handleLogout() {
+      await supabase.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      closeOwnerModal();
+      renderPosts('ALL');
+    }
 
-  const img=document.createElement("img");
-  img.alt=post.title;
-  img.src=post.image || "https://placehold.co/600x350/102744/62bdff?text=Air+Force+World";
+    function updateAuthUI() {
+      const loginView = document.getElementById('login-view');
+      const dashView = document.getElementById('dashboard-view');
+      const modalTitle = document.getElementById('modal-title');
 
-  const info=document.createElement("div");
-  info.className="post-info";
+      if (currentUser) {
+        loginView.style.display = 'none';
+        dashView.style.display = 'block';
+        modalTitle.textContent = 'Owner Control Panel';
+      } else {
+        loginView.style.display = 'block';
+        dashView.style.display = 'none';
+        modalTitle.textContent = 'Owner Authentication';
+      }
+    }
 
-  const category=document.createElement("small");
-  category.textContent=post.category;
+    // 4. File Upload Helper
+    async function uploadFile(file) {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const { data, error } = await supabase.storage.from('media').upload(fileName, file);
+      if (error) throw error;
+      const { data: publicUrlData } = supabase.storage.from('media').getPublicUrl(fileName);
+      return publicUrlData.publicUrl;
+    }
 
-  const title=document.createElement("h3");
-  title.textContent=post.title;
+    // 5. Save Site & Founder Settings
+    async function saveSiteSettings(e) {
+      e.preventDefault();
+      try {
+        let logoUrl = currentSettings.site_logo_url;
+        let founderUrl = currentSettings.founder_image_url;
 
-  const description=document.createElement("p");
-  description.textContent="Click to read full details.";
+        const logoFile = document.getElementById('set-logo-file').files[0];
+        if (logoFile) logoUrl = await uploadFile(logoFile);
 
-  info.append(category,title,description);
-  card.append(img,info);
-  card.onclick=()=>openPost(post);
-  area.append(card);
- });
-}
+        const founderFile = document.getElementById('set-founder-file').files[0];
+        if (founderFile) founderUrl = await uploadFile(founderFile);
 
-function openPost(post){
- document.getElementById("detailTitle").textContent=post.title;
- document.getElementById("detailCategory").textContent=post.category;
- document.getElementById("detailContent").textContent=post.content;
- document.getElementById("detailImage").src=post.image || "https://placehold.co/900x400/102744/62bdff?text=Air+Force+World";
- document.getElementById("detail").style.display="block";
- document.getElementById("detail").scrollIntoView({behavior:"smooth"});
-}
+        const updates = {
+          site_title: document.getElementById('set-title').value,
+          site_logo_url: logoUrl,
+          founder_name: document.getElementById('set-founder-name').value,
+          founder_subtitle: document.getElementById('set-founder-subtitle').value,
+          founder_image_url: founderUrl,
+          contact_email: document.getElementById('set-email').value
+        };
 
-function closeDetail(){
- document.getElementById("detail").style.display="none";
-}
+        const { error } = await supabase.from('site_settings').update(updates).eq('id', 1);
+        if (error) throw error;
 
-function filterPosts(category){
- renderPosts(posts.filter(post=>post.category===category));
- document.getElementById("latest").scrollIntoView({behavior:"smooth"});
-}
+        alert('Site settings updated!');
+        await loadSiteSettings();
+      } catch (err) {
+        alert('Error saving settings: ' + err.message);
+      }
+    }
 
-function showProfile(){
- document.getElementById("profilePanel").style.display="block";
- document.getElementById("profilePanel").scrollIntoView({behavior:"smooth"});
-}
+    // 6. Create & Delete Posts
+    async function createPost(e) {
+      e.preventDefault();
+      try {
+        let mediaUrl = null;
+        let mediaType = 'none';
 
-function closeProfile(){
- document.getElementById("profilePanel").style.display="none";
-}
+        const mediaFile = document.getElementById('post-media-file').files[0];
+        if (mediaFile) {
+          mediaUrl = await uploadFile(mediaFile);
+          mediaType = mediaFile.type.startsWith('video') ? 'video' : 'image';
+        }
 
-function addPost(){
- const title=document.getElementById("postTitle").value.trim();
- const category=document.getElementById("postCategory").value;
- const image=document.getElementById("postImage").value.trim();
- const content=document.getElementById("postContent").value.trim();
+        const newPost = {
+          category: document.getElementById('post-category').value,
+          country: document.getElementById('post-country').value,
+          title: document.getElementById('post-title').value,
+          content: document.getElementById('post-content').value,
+          media_url: mediaUrl,
+          media_type: mediaType
+        };
 
- if(!title || !content){
-  alert("Please enter a title and news details.");
-  return;
- }
+        const { error } = await supabase.from('posts').insert([newPost]);
+        if (error) throw error;
 
- posts.unshift({title,category,image,content});
- savePosts();
- renderPosts();
- alert("Demo post added in this browser.");
+        alert('Post published successfully!');
+        e.target.reset();
+        await loadPosts();
+      } catch (err) {
+        alert('Error publishing post: ' + err.message);
+      }
+    }
 
- document.getElementById("postTitle").value="";
- document.getElementById("postImage").value="";
- document.getElementById("postContent").value="";
-}
+    async function deletePost(id) {
+      if (!confirm('Delete this post?')) return;
+      const { error } = await supabase.from('posts').delete().eq('id', id);
+      if (!error) await loadPosts();
+    }
 
-function sendMessage(event){
- event.preventDefault();
+    // 7. Contact Form Handler
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('contact-name').value;
+      const email = document.getElementById('contact-email').value;
+      const msg = document.getElementById('contact-msg').value;
+      const ownerEmail = currentSettings.contact_email || 'jawadahmad44@icloud.com';
+      window.location.href = `mailto:${ownerEmail}?subject=Message from ${encodeURIComponent(name)} (${encodeURIComponent(email)})&body=${encodeURIComponent(msg)}`;
+    }
 
- const name=document.getElementById("senderName").value.trim();
- const email=document.getElementById("senderEmail").value.trim();
- const message=document.getElementById("senderMessage").value.trim();
+    function openOwnerModal() { document.getElementById('owner-modal').classList.add('active'); }
+    function closeOwnerModal() { document.getElementById('owner-modal').classList.remove('active'); }
 
- const subject=encodeURIComponent("Message from Air Force World website");
- const body=encodeURIComponent(
-  "Name: "+name+"\nEmail: "+email+"\n\nMessage:\n"+message
- );
-
- window.location.href="mailto:"+OWNER_EMAIL+
-  "?subject="+subject+"&body="+body;
-}
-
-document.getElementById("profileEmail").textContent=OWNER_EMAIL;
-renderPosts();
-</script>
+    init();
+  </script>
 </body>
 </html>
